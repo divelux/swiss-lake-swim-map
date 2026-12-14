@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiss Lake &amp; River Swim Map: bathing water quality in Switzerland</title>
+<meta name="description" content="Every official bathing water in Switzerland on one map with its EEA water quality rating from the Federal Office for the Environment (FOEN), plus the latest cantonal results for Zurich, Zug, Thurgau and Geneva. Built on open data from opendata.swiss.">
+<link rel="canonical" href="https://divelux.github.io/swiss-lake-swim-map/">
+<link rel="alternate" hreflang="en" href="https://divelux.github.io/swiss-lake-swim-map/">
+<meta name="theme-color" content="#f6f3ee">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Swiss Lake &amp; River Swim Map · Badegewässer-Karte Schweiz">
+<meta property="og:description" content="Bathing water quality for Swiss lakes and rivers on one map: FOEN EEA ratings and the latest cantonal results.">
+<meta property="og:url" content="https://divelux.github.io/swiss-lake-swim-map/">
+<meta property="og:image" content="https://divelux.github.io/swiss-lake-swim-map/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Switzerland with coloured markers for bathing waters in lakes and rivers">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Swiss Lake & River Swim Map",
+  "alternateName": "Badegewässer-Karte Schweiz",
+  "url": "https://divelux.github.io/swiss-lake-swim-map/",
+  "description": "A map of Switzerland's official bathing waters with the EEA water quality classification published by the Federal Office for the Environment (FOEN), and the latest cantonal bathing water results for Zurich, Zug, Thurgau and Geneva. Data from opendata.swiss.",
+  "applicationCategory": "ReferenceApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "inLanguage": ["en", "de"],
+  "license": "https://opensource.org/licenses/MIT",
+  "isBasedOn": [
+    { "@type": "Dataset", "name": "Bathing water quality (FOEN)", "url": "https://opendata.swiss/en/dataset/badegewasserqualitat1" },
+    { "@type": "Dataset", "name": "Badewasserqualität in öffentlichen Badeanstalten an Flüssen und Seen im Kanton Zürich", "url": "https://opendata.swiss/en/dataset/badewasserqualitat-in-offentlichen-badeanstalten-an-flussen-und-seen-im-kanton-zurich" },
+    { "@type": "Dataset", "name": "Wasserqualität an Badeplätzen (Kanton Zug)", "url": "https://opendata.swiss/en/dataset/wasserqualitat-an-badeplatzen" },
+    { "@type": "Dataset", "name": "Gewässerqualität an öffentlichen Badeplätzen im Kanton Thurgau", "url": "https://opendata.swiss/en/dataset/gewasserqualitat-an-offentlichen-badeplatzen-im-kanton-thurgau" },
+    { "@type": "Dataset", "name": "Qualité de l'eau des plages genevoises du lac", "url": "https://opendata.swiss/en/dataset/qualite-de-leau-des-plages-genevoises-du-lac1" }
+  ],
+  "author": { "@type": "Organization", "name": "DIVELUX", "url": "https://diveluxsaunahat.com/pages/sauna-tools" }
+}
+</script>
+</head>
+<body class="dvx">
+<a class="dvx-skip" href="#waters-h">Skip to the list of bathing waters</a>
+
+<main>
+  <div class="dvx-wrap dvx-hero">
+    <p class="dvx-kicker">Swiss open data from opendata.swiss</p>
+    <h1>Swiss Lake &amp; River Swim Map <span class="de" lang="de">Badegewässer-Karte Schweiz</span></h1>
+    <p class="dvx-lead">Every official bathing water in Switzerland on one map, with the EEA water quality rating published by the Federal Office for the Environment (FOEN). For Zurich, Zug, Thurgau and Geneva it also shows the latest result from the cantonal laboratory, including many lidos and lake access points that are not on the federal list.</p>
+  </div>
+
+  <div class="dvx-wrap">
+    <div class="ism-warn" role="note">
+      <p class="ism-warn-big">Check your canton's current bathing water information before you swim. This is not safety advice. <span class="de" lang="de">Keine Sicherheitsberatung: aktuelle Angaben des Kantons beachten.</span></p>
+      <p>Results come from water sampled weeks or months ago and say nothing about the water today. After heavy rain, water quality in rivers and near inflows can drop quickly. Follow signs on site, the lido staff and your canton.</p>
+    </div>
+  </div>
+
+  <div class="dvx-wrap ism-tool" id="map-tool">
+    <div class="ism-bar">
+      <p class="ism-status" role="status" aria-live="polite" data-o="status">Loading the bathing water data…</p>
+      <p class="ism-sline" data-o="season"></p>
+    </div>
+
+    <div class="ism-filters" role="group" aria-label="Filter the map and the list">
+      <label class="ism-field"><span>Search <span class="de" lang="de">Suche</span></span><input type="search" data-f="q" placeholder="Lido, lake, river or town" autocomplete="off"></label>
+      <label class="ism-field"><span>Canton <span class="de" lang="de">Kanton</span></span><select data-f="canton"><option value="">All cantons</option></select></label>
+      <label class="ism-field"><span>Type <span class="de" lang="de">Typ</span></span><select data-f="cat"><option value="">Lakes and rivers</option><option value="lake">Lakes (See)</option><option value="river">Rivers (Fluss)</option></select></label>
+      <fieldset class="ism-seg">
+        <legend>Marker colour</legend>
+        <label><input type="radio" name="colour" value="eea" checked><span>EEA rating</span></label>
+        <label><input type="radio" name="colour" value="last"><span>Latest cantonal result</span></label>
+      </fieldset>
+      <label class="dvx-check"><input type="checkbox" data-f="cant"> Only places with cantonal results</label>
+    </div>
+
+    <section class="ism-mapbox" aria-labelledby="map-h">
+      <h2 class="dvx-sr" id="map-h">Map</h2>
+      <div class="ism-map" id="ism-map" role="region" aria-label="Map of bathing waters. The list below the map has the same places."><p class="ism-noscript">The map needs JavaScript. The data is linked at the bottom of the page.</p></div>
+      <div class="ism-legend" aria-label="Marker colours">
+        <span class="ism-legend-t" data-o="legendt">EEA water quality rating (FOEN)</span>
+        <span><i class="ism-sw q-ex" aria-hidden="true"></i><span data-o="l1">Excellent</span><span class="de" lang="de" data-o="d1">ausgezeichnet</span></span>
+        <span><i class="ism-sw q-go" aria-hidden="true"></i><span data-o="l2">Good</span><span class="de" lang="de" data-o="d2">gut</span></span>
+        <span><i class="ism-sw q-su" aria-hidden="true"></i><span data-o="l3">Sufficient</span><span class="de" lang="de" data-o="d3">ausreichend</span></span>
+        <span><i class="ism-sw q-po" aria-hidden="true"></i><span data-o="l4">Poor</span><span class="de" lang="de" data-o="d4">mangelhaft</span></span>
+        <span><i class="ism-sw q-na" aria-hidden="true"></i><span data-o="l0">Not classifiable</span></span>
+        <span><i class="ism-sw q-na" aria-hidden="true"></i>Lake <span class="de" lang="de">See</span></span>
+        <span><i class="ism-sw ism-sw--riv q-na" aria-hidden="true"></i>River <span class="de" lang="de">Fluss</span></span>
+        <span><i class="ism-sw ism-sw--c" aria-hidden="true"></i>Cantonal site only</span>
+      </div>
+      <p class="dvx-hint" data-o="hint">The EEA rating is worked out from at least four bathing seasons of samples. A cantonal result is one assessment or test. Neither tells you the water is fine today.</p>
+    </section>
+
+    <section class="ism-listbox" aria-labelledby="poor-h">
+      <h2 class="dvx-h" id="poor-h">Rated poor or sufficient <span class="de" lang="de">Mangelhaft oder ausreichend</span></h2>
+      <p class="ism-intro" data-o="poorintro"></p>
+      <ul class="ism-alist" data-o="poor"></ul>
+    </section>
+
+    <section class="ism-listbox" aria-labelledby="waters-h">
+      <h2 class="dvx-h" id="waters-h" tabindex="-1">All bathing waters <span class="de" lang="de">Alle Badegewässer</span></h2>
+      <p class="ism-intro" data-o="count"></p>
+      <div class="dvx-scroll">
+        <table class="ism-table">
+          <caption class="dvx-sr">Bathing waters with their EEA rating and latest cantonal result</caption>
+          <thead><tr><th scope="col">Bathing water</th><th scope="col">Canton</th><th scope="col">EEA rating <small>FOEN</small></th><th scope="col">Latest cantonal result</th></tr></thead>
+          <tbody data-o="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="dvx-wrap dvx-method" aria-labelledby="method-h">
+    <h2 class="dvx-h" id="method-h">About the data <span class="de" lang="de">Datenquellen</span></h2>
+    <p>Everything on this map comes from open government data listed on <a href="https://opendata.swiss/en">opendata.swiss</a>. The table below is filled in from the saved copy, with each dataset's publisher, terms of use and "last updated" date as shown on opendata.swiss.</p>
+    <div class="dvx-scroll">
+      <table class="ism-table">
+        <caption class="dvx-sr">Datasets used</caption>
+        <thead><tr><th scope="col">Dataset on opendata.swiss</th><th scope="col">Publisher</th><th scope="col">Terms of use</th><th scope="col">Last updated</th></tr></thead>
+        <tbody data-o="sources">
+          <tr><td colspan="4"><a href="https://opendata.swiss/en/dataset/badegewasserqualitat1">Bathing water quality (FOEN)</a> · <a href="https://opendata.swiss/en/dataset/badewasserqualitat-in-offentlichen-badeanstalten-an-flussen-und-seen-im-kanton-zurich">Zurich</a> · <a href="https://opendata.swiss/en/dataset/wasserqualitat-an-badeplatzen">Zug</a> · <a href="https://opendata.swiss/en/dataset/gewasserqualitat-an-offentlichen-badeplatzen-im-kanton-thurgau">Thurgau</a> · <a href="https://opendata.swiss/en/dataset/qualite-de-leau-des-plages-genevoises-du-lac1">Geneva</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-o="saved">The map shows a copy saved by a small script (<code>update.py</code> in the repository), so it does not depend on five different servers answering your browser. The date of that copy is shown above the map.</p>
+    <h3>How to read it</h3>
+    <ul class="dvx-plain">
+      <li><strong>EEA rating</strong> (FOEN): Excellent, Good, Sufficient or Poor, worked out with the method of the EU Bathing Water Directive (2006/7/EC) from <em>E. coli</em> and intestinal enterococci over at least four bathing seasons, four samples per season. "Not classifiable" means there were not enough samples yet. The year next to the rating is the last season used. The cantons sample; the FOEN publishes the classification.</li>
+      <li><strong>Latest cantonal result</strong>: Zurich and Thurgau give an assessment for each sampling date (Zurich in the EU words, Thurgau as classes A to D). Zug publishes every <em>E. coli</em> and enterococci count per 100 mL and an assessment class; the map shows both. Geneva publishes the current status of each lake beach (Bonne, Moyenne, "may be temporarily polluted"). Colours go from blue (best) to red (worst) on the same four steps.</li>
+      <li><strong>Matching</strong>: a cantonal sampling point within 450 m of a FOEN bathing water in the same canton is shown as the same place. Other cantonal points get their own, smaller marker.</li>
+      <li><strong>Season</strong>: in Switzerland most bathing waters are sampled from June to September. In winter the newest results are from the summer before.</li>
+    </ul>
+    <h3>Cold water</h3>
+    <p>Swiss lakes and rivers are cold for most of the year, and rivers such as the Aare and the Rhine flow fast. If you swim, go with someone, stay close to the shore or the exits, keep it short and have warm, dry clothes ready. The Swiss Lifesaving Society (SLRG/SSS) publishes the bathing and river rules. None of this page is medical or safety advice; if you have a heart condition or other health concern, talk to your doctor first.</p>
+    <h3>Map tiles and privacy</h3>
+    <p>The street map comes from the OpenStreetMap Foundation's tile servers, so your browser contacts them and they see your IP address, as with any website (see the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OSMF privacy policy</a>). The page has no tracking and no cookies.</p>
+    <p class="dvx-callout"><strong>Licence.</strong> Sources: Federal Office for the Environment FOEN; Gesundheitsdirektion Kanton Zürich (Kantonales Labor Zürich); Kanton Zug; Kanton Thurgau; République et canton de Genève (SITG). Data via opendata.swiss under the terms of use shown above ("Open use" and "Open use. Must provide the source"). Changes: Swiss LV95 coordinates converted to latitude and longitude, results grouped per place and summarised. This map is an independent project and is not made or endorsed by the FOEN, opendata.swiss or any canton. The code is open source under the MIT License: <a href="https://github.com/divelux/swiss-lake-swim-map">github.com/divelux/swiss-lake-swim-map</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Map library: <a href="https://leafletjs.com">Leaflet</a>, BSD 2-Clause.</p>
+  </section>
+</main>
+
+<footer class="dvx-foot">
+  <div class="dvx-wrap">
+    <p><a href="https://diveluxsaunahat.com/pages/sauna-tools">Made by DIVELUX</a></p>
+    <p>Swiss Lake &amp; River Swim Map, © 2026 DIVELUX Inc., MIT License. Data: FOEN and the cantons of Zurich, Zug, Thurgau and Geneva via opendata.swiss. Map data © OpenStreetMap contributors.</p>
+  </div>
+</footer>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
